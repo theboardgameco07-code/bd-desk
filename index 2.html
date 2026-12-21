@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BD Desk</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BD Desk">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f8f6f2">
+<style>
+  html,body{height:100%;margin:0;background:#f8f6f2;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1c1b22}
+  .pane{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;box-sizing:border-box}
+  .pane img{width:88px;height:88px}
+  .pane p{margin:0;color:#6c6a75;max-width:320px;line-height:1.45}
+  .btn{display:inline-block;background:#1c1b22;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;border:0;font-size:16px}
+  form{width:100%;max-width:340px;text-align:left}
+  label{display:block;font-weight:600;font-size:13px;margin:12px 0 6px}
+  input{width:100%;box-sizing:border-box;font-size:16px;padding:12px;border:1px solid #ddd;border-radius:10px;background:#fff}
+  form .btn{width:100%;margin-top:18px}
+  #msg{min-height:20px;color:#c8102e;font-size:14px;margin-top:10px}
+  a.link{color:#c8102e;font-weight:600;text-decoration:none}
+  #desk{position:fixed;inset:0;width:100%;height:100%;border:0;display:none;padding-top:env(safe-area-inset-top);box-sizing:border-box;background:#f8f6f2}
+</style>
+</head>
+<body>
+<div class="pane" id="intro">
+  <img src="icon-192.png" alt="TBGC">
+  <b>TBGC BD Desk</b>
+  <a class="btn" id="go" href="#">Open BD Desk</a>
+  <p id="tip"></p>
+</div>
+<div class="pane" id="login" style="display:none">
+  <img src="icon-192.png" alt="TBGC">
+  <b>Log in to BD Desk</b>
+  <form id="lf">
+    <label>Zoho email</label><input name="email" type="email" autocomplete="username" required placeholder="you@theboardgameco.com">
+    <label>Password</label><input name="pw" type="password" autocomplete="current-password" required>
+    <button class="btn" type="submit">Log in</button>
+    <div id="msg"></div>
+  </form>
+  <a class="link" href="#" id="first">First time, or forgot password?</a>
+  <p>You only log in once on this phone.</p>
+</div>
+<iframe id="desk" title="BD Desk" allow="clipboard-write"></iframe>
+<script>
+  var DESK = "https://script.google.com/macros/s/AKfycbzDkmSzndkL5Vy2hvODKvf9Xg5qFiVUloB7Xm_XKzSt0L0A0DwN27-PcTQjCaSQsLOP/exec";
+  /* the login is kept here, on this phone (this page's own storage), so BD Desk opens without logging in for 30 days */
+  function tok() { try { return localStorage.getItem("bd_t") || ""; } catch (e) { return ""; } }
+  function setTok(t) { try { if (t) localStorage.setItem("bd_t", t); else localStorage.removeItem("bd_t"); } catch (e) {} }
+  function show(id) { ["intro", "login"].forEach(function (x) { document.getElementById(x).style.display = x === id ? "flex" : "none"; }); document.getElementById("desk").style.display = id === "desk" ? "block" : "none"; }
+  /* BD Desk tells this page when someone logs in or out inside it */
+  window.addEventListener("message", function (ev) {
+    if (!/\.googleusercontent\.com$|^https:\/\/script\.google\.com$/.test(ev.origin)) return;
+    var d = ev.data || {};
+    if (typeof d.bd_t === "string") setTok(d.bd_t);
+  });
+  function openDesk(force) {
+    var t = tok();
+    if (!t && !force) return show("login");
+    var f = document.getElementById("desk");
+    f.src = DESK + (t ? "?t=" + encodeURIComponent(t) : "");
+    show("desk");
+  }
+  document.getElementById("lf").onsubmit = function (ev) {
+    ev.preventDefault();
+    var m = document.getElementById("msg"), f = ev.target;
+    m.style.color = "#6c6a75"; m.textContent = "Logging in…";
+    var body = new URLSearchParams({ a: "apilogin", email: f.email.value.trim(), pw: f.pw.value });
+    fetch(DESK, { method: "POST", body: body }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.t) { m.style.color = "#c8102e"; m.textContent = j.err || "Couldn't log in. Try again."; return; }
+      setTok(j.t); f.pw.value = ""; openDesk();
+    }).catch(function () {
+      /* couldn't reach it from here: log in inside BD Desk instead */
+      openDesk(true);
+    });
+  };
+  document.getElementById("first").onclick = function (ev) { ev.preventDefault(); openDesk(true); };
+  document.getElementById("go").onclick = function (ev) { ev.preventDefault(); openDesk(); };
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  if (standalone || /[?&]go=1/.test(location.search)) openDesk();
+  else {
+    var ua = navigator.userAgent, iOS = /iPhone|iPad|iPod/.test(ua);
+    document.getElementById("tip").innerHTML = iOS
+      ? "To get the app icon: tap <b>Share</b> (the square with the arrow), then <b>Add to Home Screen</b>."
+      : /Android/.test(ua) ? "To get the app icon: tap <b>⋮</b> (top right), then <b>Add to Home screen</b> or <b>Install app</b>."
+      : "To get the app icon on this laptop: in Chrome, click <b>⋮</b> → <b>Cast, save and share</b> → <b>Install page as app</b>.";
+  }
+</script>
+</body>
+</html>
