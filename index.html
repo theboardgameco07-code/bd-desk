@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BD Desk</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BD Desk">
+<meta name="theme-color" content="#c8102e">
+<style>
+  html,body{height:100%;margin:0}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#f8f6f2;color:#1c1b22;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+  img{width:96px;height:96px}
+  a{display:inline-block;background:#1c1b22;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px}
+  p{margin:0;color:#6c6a75;max-width:320px;line-height:1.45}
+</style>
+</head>
+<body>
+<img src="icon-192.png" alt="TBGC">
+<b>Opening BD Desk…</b>
+<a id="go" href="#">Open BD Desk</a>
+<p id="tip"></p>
+<script>
+  var DESK = "https://script.google.com/macros/s/AKfycbzDkmSzndkL5Vy2hvODKvf9Xg5qFiVUloB7Xm_XKzSt0L0A0DwN27-PcTQjCaSQsLOP/exec";
+  document.getElementById("go").href = DESK;
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  /* opened from the home-screen icon: go straight in. Opened in a browser tab: show how to add the icon. */
+  if (standalone || /[?&]go=1/.test(location.search)) { location.replace(DESK); }
+  else {
+    var ua = navigator.userAgent, iOS = /iPhone|iPad|iPod/.test(ua);
+    document.getElementById("tip").innerHTML = iOS
+      ? "To get the app icon: tap <b>Share</b> (the square with the arrow), then <b>Add to Home Screen</b>."
+      : /Android/.test(ua) ? "To get the app icon: tap <b>⋮</b> (top right), then <b>Add to Home screen</b> or <b>Install app</b>."
+      : "To get the app icon on this laptop: in Chrome, click <b>⋮</b> → <b>Cast, save and share</b> → <b>Install page as app</b>.";
+    document.querySelector("b").textContent = "TBGC BD Desk";
+  }
+</script>
+</body>
+</html>
